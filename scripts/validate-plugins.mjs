@@ -96,6 +96,28 @@ function findPluginManifests(rootDir) {
   return manifests;
 }
 
+function findUnlistedPlugins(rootDir, marketplace) {
+  if (!marketplace || !Array.isArray(marketplace.plugins)) {
+    return [];
+  }
+  const listedNames = new Set(marketplace.plugins.map(p => p.name));
+  const manifests = findPluginManifests(rootDir);
+  const unlisted = [];
+  for (const manifestPath of manifests) {
+    let plugin;
+    try {
+      plugin = loadJson(manifestPath);
+    } catch {
+      // Malformed JSON is reported by schema validation; skip here.
+      continue;
+    }
+    if (plugin && plugin.name && !listedNames.has(plugin.name)) {
+      unlisted.push({ name: plugin.name, path: path.relative(rootDir, manifestPath) });
+    }
+  }
+  return unlisted;
+}
+
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
   const schema = loadJson(SCHEMA_PATH);
@@ -120,6 +142,15 @@ async function main() {
       for (const err of result.errors) {
         console.log(`  - ${err}`);
       }
+    }
+  }
+
+  const unlisted = findUnlistedPlugins(rootDir, marketplace);
+  if (unlisted.length > 0) {
+    allValid = false;
+    console.error('\nUnlisted plugin directories (present on disk but missing from marketplace.json):');
+    for (const entry of unlisted) {
+      console.error(`  - ${entry.name} (${entry.path})`);
     }
   }
 
