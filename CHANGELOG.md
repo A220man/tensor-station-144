@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.8.1 — skill displayName validation
+
+>**1.8.1** — skill displayName validation
+
+- Enhanced skill frontmatter validator to validate displayName field
+  - displayName must be a non-empty string when present
+  - Added 4 new test cases for displayName validation
+  - All 54 existing tests continue to pass
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
