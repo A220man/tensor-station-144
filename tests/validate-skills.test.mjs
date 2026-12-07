@@ -56,6 +56,14 @@ function runTests() {
     if (frontmatter.name && frontmatter.name !== folderName) {
       errors.push(`name: skill name "${frontmatter.name}" does not match folder name "${folderName}"`);
     }
+    // Validate displayName is non-empty when present
+    if (frontmatter.displayName !== undefined) {
+      if (typeof frontmatter.displayName !== 'string') {
+        errors.push(`displayName: must be a string`);
+      } else if (frontmatter.displayName.trim() === '') {
+        errors.push(`displayName: must not be empty`);
+      }
+    }
     const testPassed = errors.length === 0 === shouldPass;
     if (testPassed) {
       console.log("✓ " + name);
@@ -109,6 +117,10 @@ function runTests() {
   test("name mismatch with folder", { name: "other-skill", description: "Test" }, false, "test-skill");
   test("name matches folder", { name: "test-skill", description: "Test" }, true, "test-skill");
   test("additional properties allowed", { name: "test-skill", description: "Test", customField: "value" }, true, "test-skill");
+  test("displayName is valid string", { name: "test-skill", displayName: "Test Skill", description: "Test" }, true, "test-skill");
+  test("displayName is empty string", { name: "test-skill", displayName: "", description: "Test" }, false, "test-skill");
+  test("displayName is whitespace-only", { name: "test-skill", displayName: "   ", description: "Test" }, false, "test-skill");
+  test("displayName is number", { name: "test-skill", displayName: 123, description: "Test" }, false, "test-skill");
 
   console.log("\n" + passed + " passed, " + failed + " failed");
   return failed === 0;

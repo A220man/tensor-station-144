@@ -74,6 +74,15 @@ function validateSkill(skillPath, validate, skillFolderName) {
     errors.push(`name: skill name "${frontmatter.name}" does not match folder name "${skillFolderName}"`);
   }
   
+  // Validate displayName is non-empty when present
+  if (frontmatter.displayName !== undefined) {
+    if (typeof frontmatter.displayName !== 'string') {
+      errors.push(`displayName: must be a string`);
+    } else if (frontmatter.displayName.trim() === '') {
+      errors.push(`displayName: must not be empty`);
+    }
+  }
+  
   return { valid: errors.length === 0, errors, frontmatter };
 }
 
